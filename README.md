@@ -119,14 +119,14 @@ It transforms fragmented citizen complaint data into structured, court-ready inv
 ┌──────────────────────▼───────────────────────────────────────────────┐
 │                   MICROSERVICE APPLICATION MESH                      │
 │  Case Service │ Evidence Vault │ Correlation Engine │ Threat Intel   │
-│  AI/ML Engine │ Blockchain Svc │ Notification WS   │ Abuse Router   │
-└──────┬─────────────────────────────────────────────────┬─────────────┘
-       │ Kafka Events                          Persistence│
-┌──────▼──────────────┐               ┌───────────────────▼────────────┐
-│   APACHE KAFKA BUS  │               │      DATA PERSISTENCE LAYER    │
-│  (Event Streaming)  │               │  PostgreSQL │ Neo4j │ OpenSearch│
-└─────────────────────┘               │  Redis Cache │ S3 WORM Vault  │
-                                      └────────────────────────────────┘
+│  AI/ML Engine │ Blockchain Svc │ Notification WS   │ Abuse Router    │
+└──────┬───────────────────────────────────────────────────┬───────────┘
+       │ Kafka Events                         Persistence  │
+┌──────▼──────────────┐               ┌────────────────────▼──────────────┐
+│   APACHE KAFKA BUS  │               │      DATA PERSISTENCE LAYER      │
+│  (Event Streaming)  │               │  PostgreSQL │ Neo4j │ OpenSearch │
+└─────────────────────┘               │  Redis Cache │ S3 WORM Vault     │
+                                      └──────────────────────────────────┘
 ```
 
 ### Data Flow: New Complaint Lifecycle
@@ -137,8 +137,8 @@ Citizen Submits Complaint
         ▼
 API Gateway → Case Service (persist) → Kafka: complaint.created
                                               │
-                        ┌────────────────────┤
-                        ▼                    ▼
+                        ┌─────────────────────┤
+                        ▼                     ▼
               Evidence Service         Correlation Engine
               (SHA-256, OCR, EXIF)    (Extract IOCs → Neo4j Graph)
                         │                    │
@@ -489,13 +489,13 @@ User → Email + Password
           ▼
     Keycloak Validates
           │
-    ┌─────▼──────┐
+    ┌─────▼───────┐
     │ MFA Check   │
     └─────┬───────┘
           │
     ┌─────▼──────────────────────────┐
     │  WebAuthn (FIDO2 Hardware Key) │  ← Preferred
-    │  or TOTP (Authenticator App)  │  ← Fallback
+    │  or TOTP (Authenticator App)   │  ← Fallback
     └─────┬──────────────────────────┘
           │
     RS256 JWT Signed (15 min access token)
